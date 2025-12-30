@@ -1,1 +1,3 @@
-.idea
+# OpenTelemetry Collector Builder artifacts
+otelcol-anylogic/
+ocb

@@ -1,0 +1,26 @@
+receivers:
+  filelog:
+    include: [./testlogs/u*/model_err.log]
+    start_at: beginning
+    include_file_name: true
+    include_file_path: true
+
+processors:
+  # AnyLogic processor for enriching logs with model information
+  anylogic:
+    # Configuration will be added here as needed
+
+  # Batch processor for efficient data handling
+  batch:
+
+exporters:
+  # Debug exporter for development/testing
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    logs:
+      receivers: [filelog]
+      processors: [anylogic, batch]
+      exporters: [debug]

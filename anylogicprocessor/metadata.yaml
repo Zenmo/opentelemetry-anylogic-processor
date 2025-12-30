@@ -1,0 +1,7 @@
+type: anylogic
+
+status:
+  class: processor
+  stability:
+    development: [logs]
+  distributions: []
