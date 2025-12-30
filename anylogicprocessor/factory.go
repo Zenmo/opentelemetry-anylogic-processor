@@ -2,6 +2,7 @@ package anylogicprocessor
 
 import (
 	"context"
+	"time"
 
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/consumer"
@@ -25,7 +26,11 @@ func NewFactory() processor.Factory {
 
 // createDefaultConfig creates the default configuration for the processor.
 func createDefaultConfig() component.Config {
-	return &Config{}
+	return &Config{
+		Timeout:      10 * time.Second,
+		CacheTTL:     1 * time.Hour,
+		CacheMaxSize: 10000,
+	}
 }
 
 // createLogsProcessor creates a logs processor based on this config.
@@ -44,6 +49,7 @@ func createLogsProcessor(
 		cfg,
 		nextConsumer,
 		proc.processLogs,
-		processorhelper.WithCapabilities(consumer.Capabilities{MutatesData: false}),
+		processorhelper.WithCapabilities(consumer.Capabilities{MutatesData: true}),
+		processorhelper.WithShutdown(proc.Shutdown),
 	)
 }
