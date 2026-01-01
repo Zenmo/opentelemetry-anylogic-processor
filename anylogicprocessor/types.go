@@ -9,23 +9,24 @@ type ExecutorStateResponse struct {
 
 // RunningTask represents a single running task from the executor
 type RunningTask struct {
-	ID             string `json:"id"`              // Full task UUID
-	ModelUUID      string `json:"modelUuid"`       // Model UUID
-	ModelVersionID string `json:"modelVersionId"`  // Model version ID
+	ID             string `json:"id"`             // Full task UUID
+	ModelUUID      string `json:"modelUuid"`      // Model UUID
+	ModelVersionID string `json:"modelVersionId"` // Model version ID
 }
 
-// APIModelResponse represents the response from the AnyLogic REST API
-type APIModelResponse struct {
-	Name           string `json:"name"`            // Model name
-	VersionCounter int    `json:"versionCounter"`  // Version counter
+// GetModelResponse represents the response from the AnyLogic REST API.
+// See https://anylogic.help/cloud/api/rest.html#model-object
+type GetModelResponse struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
 }
 
 // ModelMetadata represents enrichment data to add to log records
 type ModelMetadata struct {
-	TaskID         string    // 8-hex-digit task ID prefix
-	ModelUUID      string    // Model UUID
-	ModelVersionID string    // Model version ID
-	ModelName      string    // Model name
-	VersionCounter int       // Version counter
-	CachedAt       time.Time // When this was cached
+	TaskID         string
+	ModelUUID      string
+	ModelVersionID string
+	ModelName      string
+	//VersionNumber  int       // Can be fetched with a second request to the anylogic API if we desire
+	CachedAt time.Time // When this was cached
 }

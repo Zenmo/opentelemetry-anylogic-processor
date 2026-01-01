@@ -1,22 +1,40 @@
 receivers:
-  filelog:
+  filelog/model_err:
     include: [./testlogs/u*/model_err.log]
     start_at: beginning
     include_file_name: true
     include_file_path: true
+  filelog/model_out:
+    include: [./testlogs/u*/model_out.log]
+    start_at: beginning
+    include_file_name: true
 
 processors:
   # AnyLogic processor for enriching logs with model information
   anylogic:
-    executor_base_url: "http://[2a01:4f8:212:fd02:222:33ff:fe44:5566]:9201"
-    api_base_url: "https://anylogic.zenmo.com/api/open/8.5.0"
-    api_key: "${env:ANYLOGIC_API_KEY}"
+    executor_base_url: http://localhost:9201
+    api_base_url: https://cloud.anylogic.com/api/open/8.5.0
+    api_key: 00000000-0000-0000-0000-000000000000
     timeout: 10s
     cache_ttl: 1h
     cache_max_size: 10000
 
   # Batch processor for efficient data handling
   batch:
+
+  transform/set_severity_error:
+    log_statements:
+      - context: log
+        statements:
+          - set(severity_text, "ERROR")
+          - set(severity_number, SEVERITY_NUMBER_ERROR)  # 17
+
+  transform/set_severity_info:
+    log_statements:
+      - context: log
+        statements:
+          - set(severity_text, "INFO")
+          - set(severity_number, SEVERITY_NUMBER_INFO)  # 9
 
 exporters:
   # Debug exporter for development/testing
@@ -25,7 +43,17 @@ exporters:
 
 service:
   pipelines:
-    logs:
-      receivers: [filelog]
-      processors: [anylogic, batch]
+    logs/model_err:
+      receivers: [filelog/model_err]
+      processors:
+        - transform/set_severity_error
+        - anylogic
+        - batch
       exporters: [debug]
+    logs/model_out:
+      receivers: [ filelog/model_out ]
+      processors:
+        - transform/set_severity_info
+        - anylogic
+        - batch
+      exporters: [ debug ]

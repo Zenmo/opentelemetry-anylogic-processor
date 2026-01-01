@@ -18,8 +18,8 @@ var taskIDRegex = regexp.MustCompile(`/u([0-9a-fA-F]{8})/`)
 type anylogicProcessor struct {
 	logger         *zap.Logger
 	config         *Config
-	executorClient *ExecutorClient
-	apiClient      *APIClient
+	executorClient *AnyLogicExecutorClient
+	apiClient      *AnyLogicCloudClient
 	cache          *Cache
 }
 
@@ -31,8 +31,8 @@ func newProcessor(set processor.Settings, config *Config) *anylogicProcessor {
 	return &anylogicProcessor{
 		logger:         set.Logger,
 		config:         config,
-		executorClient: NewExecutorClient(config.ExecutorBaseURL, config.Timeout),
-		apiClient:      NewAPIClient(config.APIBaseURL, config.APIKey, config.Timeout),
+		executorClient: NewAnyLogicExecutorClient(config.ExecutorBaseURL, config.Timeout),
+		apiClient:      NewAnyLogicCloudClient(config.APIBaseURL, config.APIKey, config.Timeout),
 		cache:          cache,
 	}
 }
@@ -99,7 +99,6 @@ func (p *anylogicProcessor) enrichLogRecord(ctx context.Context, logRecord plog.
 	logRecord.Attributes().PutStr("anylogic.model.uuid", metadata.ModelUUID)
 	logRecord.Attributes().PutStr("anylogic.model.version.id", metadata.ModelVersionID)
 	logRecord.Attributes().PutStr("anylogic.model.name", metadata.ModelName)
-	logRecord.Attributes().PutInt("anylogic.model.version.counter", int64(metadata.VersionCounter))
 }
 
 // extractTaskID extracts the 8-hex-digit task ID from a file path
@@ -126,18 +125,17 @@ func (p *anylogicProcessor) fetchMetadata(ctx context.Context, taskID string) (*
 	}
 
 	// Query API for model metadata
-	modelData, err := p.apiClient.GetModelMetadata(ctx, task.ModelUUID, task.ModelVersionID)
+	modelData, err := p.apiClient.GetModelMetadata(ctx, task.ModelUUID)
 	if err != nil {
 		return nil, fmt.Errorf("API query failed: %w", err)
 	}
 
 	// Build metadata
 	return &ModelMetadata{
-		TaskID:         taskID,
+		TaskID:         task.ID,
 		ModelUUID:      task.ModelUUID,
 		ModelVersionID: task.ModelVersionID,
 		ModelName:      modelData.Name,
-		VersionCounter: modelData.VersionCounter,
 		CachedAt:       time.Now(),
 	}, nil
 }

@@ -10,15 +10,15 @@ import (
 	"time"
 )
 
-// ExecutorClient is a client for querying the AnyLogic executor
-type ExecutorClient struct {
+// AnyLogicExecutorClient is a client for querying the AnyLogic executor
+type AnyLogicExecutorClient struct {
 	baseURL    string
 	httpClient *http.Client
 }
 
-// NewExecutorClient creates a new executor client
-func NewExecutorClient(baseURL string, timeout time.Duration) *ExecutorClient {
-	return &ExecutorClient{
+// NewAnyLogicExecutorClient creates a new executor client
+func NewAnyLogicExecutorClient(baseURL string, timeout time.Duration) *AnyLogicExecutorClient {
+	return &AnyLogicExecutorClient{
 		baseURL: strings.TrimSuffix(baseURL, "/"),
 		httpClient: &http.Client{
 			Timeout: timeout,
@@ -27,7 +27,7 @@ func NewExecutorClient(baseURL string, timeout time.Duration) *ExecutorClient {
 }
 
 // GetRunningTasks queries the executor /state endpoint for running tasks
-func (c *ExecutorClient) GetRunningTasks(ctx context.Context) (*ExecutorStateResponse, error) {
+func (c *AnyLogicExecutorClient) GetRunningTasks(ctx context.Context) (*ExecutorStateResponse, error) {
 	url := c.baseURL + "/state"
 
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
@@ -55,7 +55,7 @@ func (c *ExecutorClient) GetRunningTasks(ctx context.Context) (*ExecutorStateRes
 }
 
 // FindTaskByIDPrefix finds a task by matching the first 8 hex digits of the task ID
-func (c *ExecutorClient) FindTaskByIDPrefix(tasks []RunningTask, prefix string) (*RunningTask, error) {
+func (c *AnyLogicExecutorClient) FindTaskByIDPrefix(tasks []RunningTask, prefix string) (*RunningTask, error) {
 	prefix = strings.ToLower(prefix)
 
 	for i := range tasks {

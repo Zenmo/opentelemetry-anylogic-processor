@@ -10,7 +10,7 @@ with information about the AnyLogic model, such as the name and version.
 Build the custom collector using the OpenTelemetry Collector Builder:
 
 ```bash
-ocb --config builder-config.yaml
+./ocb --config builder-config.yaml
 ```
 
 This will create the `otelcol-anylogic` binary in the `otelcol-anylogic/` directory.
