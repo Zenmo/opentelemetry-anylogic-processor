@@ -89,9 +89,16 @@ func (p *anylogicProcessor) enrichLogRecord(ctx context.Context, logRecord plog.
 			p.logger.Warn("Failed to fetch metadata",
 				zap.String("task_id", taskID),
 				zap.Error(err))
+			// Cache as empty to avoid repeated failures for the same taskID
+			p.cache.SetEmpty(taskID)
 			return
 		}
 		p.cache.Set(taskID, metadata)
+	}
+
+	// If metadata is nil (empty value in cache), skip enrichment
+	if metadata == nil {
+		return
 	}
 
 	// Enrich log record with metadata

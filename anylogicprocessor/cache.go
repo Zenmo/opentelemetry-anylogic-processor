@@ -30,7 +30,9 @@ func NewCache(ttl time.Duration, maxSize int) *Cache {
 	}
 }
 
-// Get retrieves a value from the cache if it exists and hasn't expired
+// Get retrieves a value from the cache if it exists and hasn't expired.
+// Returns (value, true) if found, (nil, false) if not found or expired.
+// Note: value can be nil if it's an "empty" value (negative caching).
 func (c *Cache) Get(key string) (*ModelMetadata, bool) {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
@@ -48,7 +50,8 @@ func (c *Cache) Get(key string) (*ModelMetadata, bool) {
 	return entry.metadata, true
 }
 
-// Set adds or updates a value in the cache
+// Set adds or updates a value in the cache.
+// If value is nil, it's treated as an "empty" value (negative caching).
 func (c *Cache) Set(key string, value *ModelMetadata) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -68,6 +71,12 @@ func (c *Cache) Set(key string, value *ModelMetadata) {
 		metadata:  value,
 		expiresAt: time.Now().Add(c.ttl),
 	}
+}
+
+// SetEmpty adds or updates an "empty" value in the cache (negative caching).
+// This indicates the value is known to be unavailable.
+func (c *Cache) SetEmpty(key string) {
+	c.Set(key, nil)
 }
 
 // Start begins the background cleanup goroutine

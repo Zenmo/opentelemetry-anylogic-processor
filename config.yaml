@@ -16,7 +16,7 @@ processors:
     api_base_url: https://cloud.anylogic.com/api/open/8.5.0
     api_key: 00000000-0000-0000-0000-000000000000
     timeout: 10s
-    cache_ttl: 1h
+    cache_ttl: 1d
     cache_max_size: 10000
 
   # Batch processor for efficient data handling
