@@ -1,9 +1,10 @@
 .idea
 *.iml
 # OpenTelemetry Collector Builder artifacts
-/otelcol-anylogic/
+/build
 /ocb
 /run.sh
+/config.production.yaml
 /config.local.yaml
 /testlogs/**
 !/testlogs/uf00dcafe/*
